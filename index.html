@@ -2,19 +2,74 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>後台｜白癡喔，有人做過了啦</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>白癡喔，有人做過了啦</title>
+<link href="https://fonts.googleapis.com/css2?family=Hina+Mincho&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="root"></div>
+<div id="app">
+<section class="scene on" id="s1">
+  <img class="ch logo" id="logo" data-p="logo" alt="白癡喔，有人做過了啦">
+  <div class="sign"><div class="bulbs"></div><p id="tag1"></p><div class="bulbs" style="margin-top:14px"></div></div>
+  <button class="start" id="go">START</button>
+  <div class="floor"></div>
+</section>
+
+<section class="scene" id="s2">
+  <div class="stage cur" id="st2"></div>
+  <div id="bang"></div>
+  <div id="c2"><img class="ch" data-p="greet" alt="審判長打招呼"></div>
+  <div class="dlg" id="d2"><span class="tag">案件 No.001</span><p id="t2"></p><button class="btn" id="n2">繼續</button></div>
+</section>
+
+
+
+<section class="scene" id="s4">
+  <div class="stage cur"></div>
+  <img class="hero" id="hero" alt="審判長"><div class="dlg" id="d4"><span class="tag">審查庭</span><span id="t4"></span></div>
+  <div class="scroll" id="res"></div>
+  <div id="act" hidden><button class="btn k" id="acc">接受審查結果</button><button class="btn" id="app1">我要上訴</button></div>
+</section>
+
+<section class="scene" id="s5">
+  <div class="stage cur"></div>
+  <div class="row" id="r5"><img class="ch" data-p="smirk" alt=""><div class="dlg"><span class="tag">上訴庭</span><span id="t5"></span></div></div>
+  <div class="scroll" id="b5">
+    <form class="paper" id="f5" novalidate>
+      <label for="diff">你的作品與上述案例有什麼不同？</label><textarea id="diff" maxlength="400"></textarea><div class="err"></div>
+      <div class="acts"><button type="button" class="btn k" id="b5back">返回審查結果</button><button class="btn">提出上訴</button></div>
+    </form>
+    <div id="vw" hidden><div id="v"></div><div class="acts" style="margin:0 4px"><button class="btn" id="again">重新開始</button></div></div>
+    <div class="load" id="l5" hidden><div class="lamp"><i></i><i></i><i></i></div><p>複審中，沿用第一次的案例…</p></div>
+  </div>
+</section>
+<section class="scene" id="s6"><button class="skip" id="skip">略過</button></section>
+<section class="scene" id="s7">
+  <div class="stage cur"></div><div class="floor"></div>
+  <img class="ch" id="judge" data-p="judge" alt="審判長">
+  <div id="desk"></div>
+  <div class="dlg" id="d7"><span class="tag">開庭</span><span id="t7"></span></div>
+  <button class="sheet" id="sheet"><b>案件單</b>請呈上你的創意。<small>點一下，拿起案件單</small></button>
+  <div id="dim"></div>
+  <form id="f3" class="paper" novalidate hidden>
+    <span class="hd">案件單</span>
+    <label for="name">創意名稱／點子標題</label><input id="name" maxlength="40" autocomplete="off"><div class="err"></div>
+    <label for="concept">核心概念</label><textarea id="concept" maxlength="300"></textarea><div class="err"></div>
+    <label for="purpose">目的／想解決的問題</label><textarea id="purpose" maxlength="300"></textarea><div class="err"></div>
+    <label for="execution">預計怎麼做／執行方式（選填）</label><textarea id="execution" maxlength="300"></textarea><div class="err"></div>
+    <div class="acts"><button type="button" class="btn k" id="b3">放下案件單</button><button class="btn">送出審查</button></div>
+  </form>
+</section>
+<button class="mute" id="mute">♪ 音樂開</button>
+<div id="fx"></div>
+</div>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>
-<script src="js/api.js"></script>
 <script src="js/matcher.js"></script>
-<script src="js/app2.js"></script>
-<script src="js/app.js"></script>
+<script src="js/data.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
