@@ -1,21 +1,5 @@
-/* Supabase 公開設定（只能放 URL 與 publishable key，絕對不要放 secret／service_role 金鑰） */
-const SB={URL:'https://dpconsemjxxbabqsytqo.supabase.co',KEY:'sb_publishable_cy6LOezTpR-meGQ00Xahew_5F6g3K-t'};
-/* ===== 設定：轉場與時間（之後調整這裡） ===== */
-const CFG={
-  bang:420,                                   // 「磅」之間的間隔 ms
-  enter:{dur:750},                            // 角色登場
-  zoom:{dur:420,scale:4.5,origin:'28% 80%',easing:'cubic-bezier(.85,0,.95,.45)'},   // Crash Zoom
-  roll:{dur:1000,angle:90,persp:1100,easing:'cubic-bezier(.75,0,.2,1)'},            // 3D Cylinder Roll
-  review:2700                                 // 審查動畫 ms
+/* 這兩個值是「公開」金鑰，可以放在網站裡。絕對不要放 secret／service_role 金鑰。 */
+window.APP_CONFIG={
+  SUPABASE_URL:'https://dpconsemjxxbabqsytqo.supabase.co',
+  SUPABASE_KEY:'sb_publishable_cy6LOezTpR-meGQ00Xahew_5F6g3K-t'
 };
-/* ===== 文案（「磅！磅！」為暫代，之後替換） ===== */
-const COPY={tag:'你以為你想到的？不好意思，早就有人了。',bang:['磅！','磅！'],sub:'創意相似性調查與驗證系統',greet:'來吧！讓我看看你的創意！',pick:'A',look:'受審者，請呈上你的創意。',wait:'讓本庭翻翻檔案…',ask:'初步審查完畢。是否上訴？',appeal:'上訴只有一次，說說你的點子哪裡不一樣吧。',verdict:'本庭宣判！'};
-const LINE2={A:'究竟是天才之作，還是前人遺珠呢？！',B:'放心！沒有什麼創意，能逃過我的眼睛！',C:'畢竟，這世界上已經沒有多少新鮮事了呢！',D:'恭喜你！又想到一個別人做過的點子！'};
-COPY.lines=[COPY.greet,LINE2[COPY.pick]];  // 改 COPY.pick 即可換第二句
-const THOUGHTS=['怎麼又有人做過了……','這不符合老師要的吧。','沒有商業價值。','做不完啊啊啊！','靈感呢？我的靈感呢？','這個概念是不是太普通了？','我是不是在哪裡看過？','老師應該不會買單。','這個方向太安全了。','沒有深度。','再更有創意一點。','預算呢？人力呢？','好看是好看，然後呢？','這真的有人會用嗎？','作品還沒完成，人先沒了。','我到底為什麼要讀設計？','早知道就去賣雞排。','上輩子殺人如麻，這輩子視覺傳達。'];  // 最後兩句為壓軸
-/* ===== 示範資料（非真實搜尋結果） ===== */
-const CASES=[
- {t:'〔示範〕作品甲',src:'示範資料，無真實來源',tags:['主題','核心概念'],same:'示範文字：兩者關注相近的主題方向。',diff:'示範文字：呈現媒材與實際執行方式不同。'},
- {t:'〔示範〕作品乙',src:'示範資料，無真實來源',tags:['媒材與形式','互動機制'],same:'示範文字：都採用逐步引導的互動流程。',diff:'示範文字：觸發方式與使用情境不同。'}];
-const TIPS=['示範建議：把你與案例的差異濃縮成一句話，放在作品說明開頭。','示範建議：挑出最相近的互動機制，想想你能怎麼改寫它。','示範建議：串接真實搜尋後，這裡會依證據產生具體建議。'];
-

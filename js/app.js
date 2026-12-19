@@ -6,7 +6,7 @@ const fmt=d=>new Date(d).toLocaleDateString('zh-TW');
 function toast(m,bad){const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)}
 async function guard(fn){try{return await fn()}catch(e){toast(e.message||'發生錯誤',1)}}
 function shell(html,tab){
-  root.innerHTML=`<header><b>後台｜白癡喔，有人做過了啦</b>${[['','總覽'],['quick','快速新增'],['cases','案例'],['keywords','關鍵字'],['rules','比對規則'],['test','測試室'],['csv','CSV']].map(([h,n])=>`<a href="#/${h}" class="${tab===h?'on':''}">${n}</a>`).join('')}<a href="#" id="out">登出</a></header><main>${html}</main>`;
+  root.innerHTML=`<header><b>後台｜白癡喔，有人做過了啦</b>${[['','總覽'],['quick','快速新增'],['cases','案例']].map(([h,n])=>`<a href="#/${h}" class="${tab===h?'on':''}">${n}</a>`).join('')}<a href="#" id="out">登出</a></header><main>${html}</main>`;
   $('#out').onclick=async e=>{e.preventDefault();await API.logout();boot()};
 }
 function login(){
@@ -70,10 +70,6 @@ function route(){
   const h=location.hash.replace(/^#\/?/,'');
   if(h==='quick')return quick();
   if(h==='cases')return cases();
-  if(h==='keywords')return guard(keywords);
-  if(h==='rules')return guard(rules);
-  if(h==='test')return testRoom();
-  if(h==='csv')return csvPage();
   if(h.startsWith('case/'))return edit(h.slice(5));
   guard(dash);
 }
