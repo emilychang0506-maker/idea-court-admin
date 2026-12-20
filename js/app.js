@@ -44,23 +44,23 @@ function cases(){
     $('#cl').innerHTML=r.map(c=>`<a href="#/case/${c.id}"><span>${esc(c.title||'（未命名）')}<small>${esc(c.url)}</small></span><span><i class="tag ${c.status}">${ST[c.status]}</i><small>${esc(c.category||'')} ${fmt(c.created_at)}</small></span></a>`).join('')||'<p>沒有符合的案例。</p>'});
 }
 /* 編輯：t=多行 a=清單(逗號或頓號分隔) c=分類下拉 */
-const F=[['基本資料',[['title','案例名稱'],['url','原始網址'],['summary','簡介','t'],['image_url','圖片網址'],['source_platform','資料來源平台'],['author','作者／創作者'],['note','備註（僅後台可見）','t']]],
-['創意分析',[['category','主要分類','c'],['tags','自訂標籤','a'],['topic','主題'],['core_concept','核心概念','t'],['purpose','解決的問題／目的','t'],['execution','執行方式','t'],['medium','使用媒介'],['interaction','互動方式'],['method','實作方法','t']]],
-['比對資料（多個詞用逗號或頓號分隔）',[['kw_topic','主題關鍵字','a'],['kw_concept','核心概念關鍵字','a'],['kw_purpose','目的關鍵字','a'],['kw_execution','執行方式關鍵字','a'],['synonyms','同義詞','a'],['related','相關詞','a'],['excluded','排除詞','a']]]];
+const F=[['基本資料',[['title','案例名稱'],['url','原始網址'],['summary','簡介（2～3 句：這是什麼、核心點子、怎麼做；玩家看得到）','t'],['category','主要分類','c']]],
+['比對關鍵字（用逗號或頓號分隔，各 3～6 個；沒有資料可以留空）',[['kw_topic','主題關鍵字','a'],['kw_concept','核心概念關鍵字','a'],['kw_purpose','目的關鍵字','a'],['kw_execution','執行方式關鍵字','a']]],
+['進階（選填）',[['author','作者／創作者'],['source_platform','資料來源平台'],['tags','自訂標籤','a'],['note','備註（僅後台可見）','t']],1]];
 async function edit(id){
   shell('<p>載入中…</p>','cases');
   await guard(async()=>{
     const [c,cats]=await Promise.all([API.get(id),API.categories()]);
     const val=k=>Array.isArray(c[k])?c[k].join('、'):(c[k]??'');
     const fld=([k,l,t])=>`<label>${l}${t==='t'?`<textarea name="${k}">${esc(val(k))}</textarea>`:t==='c'?`<select name="${k}"><option value="">（未分類）</option>${cats.map(x=>`<option ${c[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input name="${k}" value="${esc(val(k))}">`}</label>`;
-    shell(`<p><a href="#/cases">← 返回列表</a></p><h1>編輯案例</h1><form id="ef" class="card"><label>狀態（只有「已發布」會進入玩家比對）<select name="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${c.status===k?'selected':''}>${v}</option>`).join('')}</select></label>${F.map(([h,fs])=>`<h2>${h}</h2>${fs.map(fld).join('')}`).join('')}<p class="err" id="ee"></p><button class="btn">儲存</button><button type="button" class="btn ghost" id="del">刪除案例</button></form>`,'cases');
+    shell(`<p><a href="#/cases">← 返回列表</a></p><h1>編輯案例</h1><form id="ef" class="card"><label>狀態（只有「已發布」會進入玩家比對）<select name="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${c.status===k?'selected':''}>${v}</option>`).join('')}</select></label>${F.map(([h,fs,adv])=>adv?`<details${[c.author,c.source_platform,(c.tags||[]).length,c.note].some(Boolean)?' open':''}><summary><b>${h}</b></summary>${fs.map(fld).join('')}</details>`:`<h2>${h}</h2>${fs.map(fld).join('')}`).join('')}<p class="err" id="ee"></p><button class="btn">儲存</button><button type="button" class="btn ghost" id="del">刪除案例</button></form>`,'cases');
     $('#ef').onsubmit=e=>{e.preventDefault();guard(async()=>{
       const f=e.target,o={};
       F.forEach(([,fs])=>fs.forEach(([k,,t])=>{if(k!=='note')o[k]=t==='a'?arr(f[k].value):(f[k].value.trim()||null)}));
       o.status=f.status.value;$('#ee').textContent='';
       if(!o.url||!o.summary){$('#ee').textContent='原始網址與簡介不能空白';return}
-      if(o.status==='published'&&(!o.title||!o.core_concept||!(o.kw_topic.length+o.kw_concept.length+o.kw_purpose.length+o.kw_execution.length))){
-        $('#ee').textContent='發布前至少需要：案例名稱、核心概念，以及一組以上的比對關鍵字。';return}
+      if(o.status==='published'&&(!o.title||!(o.kw_topic.length+o.kw_concept.length+o.kw_purpose.length+o.kw_execution.length))){
+        $('#ee').textContent='發布前至少需要：案例名稱，以及一組以上的比對關鍵字。';return}
       await API.save(id,o,f.note.value.trim()||null);toast('已儲存');
     })};
     $('#del').onclick=()=>{if(confirm('確定永久刪除這筆案例？（建議改用「封存」保留資料）'))guard(async()=>{await API.del(id);location.hash='#/cases'})};
