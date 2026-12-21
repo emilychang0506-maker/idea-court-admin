@@ -33,17 +33,19 @@ async function rules(){
    ${Object.entries(DL).map(([d,n])=>`<label>${n}（%）<input name="w_${d}" type="number" min="0" max="100" value="${w[d]}"></label>`).join('')}
    <h2>分數門檻</h2><label>高度相似：幾分以上<input name="high" type="number" min="2" max="100" value="${t.high}"></label>
    <label>部分相似：幾分以上<input name="partial" type="number" min="1" max="99" value="${t.partial}"></label>
+   <label>幾分算滿分（1＝命中 1 個關鍵字，該維度就滿分；2＝要命中 2 個；越大越嚴格）<input name="full" type="number" min="1" max="3" step="0.5" value="${t.full||1}"></label>
    <p>低於「部分相似」門檻 → 顯示「目前沒有足夠相似案例」。「資料不足，無法判斷」是獨立狀態，不看分數。</p>
    <p class="err" id="re"></p><button class="btn">儲存</button></form>
-   <div class="card"><b>固定的計算規則</b><br>每個維度：命中的關鍵字數 ÷ max(案例該維度關鍵字數, ${Matcher.MIN_TERMS})；同義詞算命中，相關詞算 0.5。案例沒填的維度算 0 分。只有主題／目的命中而核心概念與執行方式都沒命中時，總分最高只到「部分相似」門檻 −1。</div>`,'rules');
+   <div class="card"><b>固定的計算規則</b><br>每個關鍵字完整出現在玩家文字裡算 1 分；同義詞完整出現也是 1 分；相關詞出現，或關鍵字（4 字以上）有一半以上、至少 3 個連續字出現（部分命中），算 0.5 分。每個維度命中的分數達到「幾分算滿分」就是 100 分，再乘上上面的權重。案例沒填的維度算 0 分。<br>安全規則：主題與核心概念都沒命中（只有目的或執行方式相同）→ 不列為相似；只有主題／目的命中 → 最高只算「部分相似」，不會到「高度相似」。<br>總分 6 分以上但沒達到「部分相似」時，前台仍會列出最接近的案例，標示為相似度偏低。</div>`,'rules');
   $('#rf').onsubmit=e=>{e.preventDefault();guard(async()=>{
     const f=e.target,nw={},er=$('#re');er.textContent='';
     Object.keys(DL).forEach(d=>nw[d]=Number(f['w_'+d].value));
-    const sum=Object.values(nw).reduce((a,b)=>a+b,0),h=Number(f.high.value),p=Number(f.partial.value);
+    const sum=Object.values(nw).reduce((a,b)=>a+b,0),h=Number(f.high.value),p=Number(f.partial.value),fl=Number(f.full.value);
     if(Object.values(nw).some(v=>!Number.isFinite(v)||v<0))return er.textContent='權重必須是 0 以上的數字。';
     if(sum!==100)return er.textContent=`權重合計是 ${sum}，必須剛好 100。`;
     if(!(p>=1&&p<h&&h<=100))return er.textContent='門檻要符合：1 ≤ 部分相似 < 高度相似 ≤ 100。';
-    await API.saveRules(nw,{high:h,partial:p});toast('已儲存比對規則')})};
+    if(!(fl>=1&&fl<=3))return er.textContent='「幾分算滿分」請填 1 到 3。';
+    await API.saveRules(nw,{high:h,partial:p,full:fl});toast('已儲存比對規則')})};
 }
 
 /* ---------- 測試室（只讀，不會改任何資料） ---------- */
@@ -57,7 +59,7 @@ function testRoom(){
     const f=e.target,[cases,kws,set]=await Promise.all([API.testCases(f.all.checked),API.kwList(),API.settings()]);
     const r=Matcher.run({name:f.name.value,concept:f.concept.value,purpose:f.purpose.value,execution:f.execution.value},cases,kws,set);
     const [lab,cls]=SL[r.state];
-    $('#tr').innerHTML=`<div class="card"><i class="tag ${cls}">${lab}</i> ${esc(r.reason)}<br><small>比對了 ${cases.length} 筆案例；權重 ${Object.keys(DL).map(d=>DL[d]+set.weights[d]).join('／')}；門檻 高度 ${set.thresholds.high}／部分 ${set.thresholds.partial}</small></div>`+
+    $('#tr').innerHTML=`<div class="card"><i class="tag ${cls}">${lab}</i> ${esc(r.reason)}<br><small>比對了 ${cases.length} 筆案例；權重 ${Object.keys(DL).map(d=>DL[d]+set.weights[d]).join('／')}；門檻 高度 ${set.thresholds.high}／部分 ${set.thresholds.partial}／滿分命中數 ${set.thresholds.full||1}</small></div>`+
      r.results.map(x=>`<div class="card"><b>${esc(x.case.title||x.case.url)}</b> <i class="tag ${x.case.status}">${ST[x.case.status]}</i> <span class="score">${x.total} 分</span>
       <small>${esc(x.case.url)}</small>${x.flags.map(t=>`<p class="err">⚠ ${t}</p>`).join('')}
       <table>${Matcher.DIMS.map(d=>{const v=x.dims[d];return `<tr><td>${DL[d]}</td><td>${v.score} 分</td><td>${v.hits.map(esc).join('、')||'—'}${v.rel.length?`<br><small>相關：${v.rel.map(esc).join('、')}</small>`:''}${v.excluded.length?`<br><small class="err">排除詞命中：${v.excluded.map(esc).join('、')}</small>`:''}${v.groups?'':'<br><small>（案例沒填這個維度）</small>'}</td></tr>`}).join('')}</table></div>`).join('')+
